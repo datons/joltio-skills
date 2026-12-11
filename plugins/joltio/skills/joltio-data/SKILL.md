@@ -15,6 +15,8 @@ Start with `data_status()` to read your plan, visible tables, history windows an
 
 ESIOS covers electricity indicators and I90 dispatch; OMIE covers power market auctions and continuous trading; MIBGAS covers gas markets. The exact tables available to you come from `data_status()` and `data_guide(topic='tables')`.
 
+Send `quality_scope` with `table`, `split`, `from`, `to` and the native `timezone` to evaluate the requested period. Always show `data_quality`, including known source gaps and unknown states. `fresh` describes recent updates and `done` describes a finished reload; neither certifies a complete period. Without an explicit scope, completeness is `not_evaluated`.
+
 # Python in VS Code
 
 Install `pip install joltio python-dotenv ipykernel` in the Python environment selected as your VS Code kernel. Put `JOLTIO_API_KEY=...` in `.env` in your working folder. Never print, copy into code, or commit the key. Load that file before creating the client:
@@ -27,7 +29,7 @@ load_dotenv(find_dotenv(usecwd=True))
 client = Client()
 ```
 
-`client.data.query(sql)` returns a Polars DataFrame by default. `client.get("/data/describe")` lists the tables on your plan, and `client.get("/data/describe", params={"domain": "archives_i90"})` returns one table's columns, comments and coverage; take the domain name from the list. `client.data.search("text")` finds indicators, units, companies and technologies by name. `client.data.metadata()` covers only the I90 table (`esios.archives_i90`): its columns and programs. These are methods of the published `joltio` client, not MCP tools. In Python, use `client.get("/data/tier-info")` instead of MCP `data_status()` to inspect `restrictions.data_windows` and limits, and `/data/describe` and `client.data.search(text)` instead of MCP `data_describe()` and `data_search()`. Read this `llms.txt` for static guidance instead of calling MCP `data_guide()`; there is no `client.data.guide()` method. The authenticated REST guide at `/data/guide` has current plan-specific topics if needed.
+`client.data.query(sql)` returns a Polars DataFrame by default. Pass `quality_scope` with `table`, `split`, `from`, `to` and `timezone` for an explicit period assessment. Incomplete or unverified results raise a visible warning; inspect `client.data.last_query_result.data_quality` for the metadata, or use `client.data.query_raw(sql, quality_scope=...)` to retain it directly. `client.get("/data/describe")` lists the tables on your plan, and `client.get("/data/describe", params={"domain": "archives_i90"})` returns one table's columns, comments and coverage; take the domain name from the list. `client.data.search("text")` finds indicators, units, companies and technologies by name. `client.data.metadata()` covers only the I90 table (`esios.archives_i90`): its columns and programs. These are methods of the published `joltio` client, not MCP tools. In Python, use `client.get("/data/tier-info")` instead of MCP `data_status()` to inspect `restrictions.data_windows` and limits, and `/data/describe` and `client.data.search(text)` instead of MCP `data_describe()` and `data_search()`. Read this `llms.txt` for static guidance instead of calling MCP `data_guide()`; there is no `client.data.guide()` method. The authenticated REST guide at `/data/guide` has current plan-specific topics if needed.
 
 For a short OMIE example on the public plan, use an aggregate with a recent date filter:
 
@@ -102,6 +104,10 @@ Read-only ClickHouse table.
 Read-only ClickHouse table.
 
 ## archives_liquicomun.timeseries
+
+Read-only ClickHouse table.
+
+## cen.marginal_costs
 
 Read-only ClickHouse table.
 
@@ -194,6 +200,18 @@ Read-only ClickHouse table.
 Read-only ClickHouse table.
 
 ## entsoe.generation_mix_hourly
+
+Read-only ClickHouse table.
+
+## entsoe.generation_units
+
+Read-only ClickHouse table.
+
+## entsoe.generation_units_hourly
+
+Read-only ClickHouse table.
+
+## entsoe.generation_units_latest
 
 Read-only ClickHouse table.
 

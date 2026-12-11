@@ -10,6 +10,8 @@ Empieza con `data_status()` para conocer tu plan, las tablas visibles, las venta
 
 ESIOS cubre indicadores eléctricos y programación I90; OMIE cubre subastas y negociación continua; MIBGAS cubre los mercados de gas. Las tablas concretas disponibles figuran en `data_status()` y `data_guide(topic='tables')`.
 
+Envía `quality_scope` con `table`, `split`, `from`, `to` y la `timezone` nativa para evaluar el período solicitado. Muestra siempre `data_quality`, incluidos los huecos conocidos en origen y los estados sin verificar. `fresh` describe la actualización reciente y `done` una recarga terminada; ninguno acredita un período completo. Sin un alcance explícito, la integridad queda como `not_evaluated`.
+
 # Python en VS Code
 
 Instala `pip install joltio python-dotenv ipykernel` en el entorno de Python elegido como kernel de VS Code. Escribe `JOLTIO_API_KEY=...` en el `.env` de la carpeta de trabajo. Nunca muestres la clave, la copies al código ni la subas al repositorio. Carga ese fichero antes de crear el cliente:
@@ -22,7 +24,7 @@ load_dotenv(find_dotenv(usecwd=True))
 client = Client()
 ```
 
-`client.data.query(sql)` devuelve un DataFrame de Polars por defecto. `client.get("/data/describe")` lista las tablas de tu plan y `client.get("/data/describe", params={"domain": "archives_i90"})` devuelve las columnas, comentarios y cobertura de una tabla; toma el nombre del dominio de esa lista. `client.data.search("texto")` busca indicadores, unidades, empresas y tecnologías por nombre. `client.data.metadata()` solo cubre la tabla del I90 (`esios.archives_i90`): sus columnas y programas. Son métodos del cliente `joltio` publicado, no herramientas MCP. En Python, usa `client.get("/data/tier-info")` en lugar de `data_status()` de MCP para consultar `restrictions.data_windows` y los límites, y `/data/describe` y `client.data.search(texto)` en lugar de `data_describe()` y `data_search()` de MCP. Lee este `llms.txt` como guía estática en lugar de llamar a `data_guide()` de MCP; no existe `client.data.guide()`. La guía REST autenticada en `/data/guide` ofrece los temas actualizados para tu plan si los necesitas.
+`client.data.query(sql)` devuelve un DataFrame de Polars por defecto. Usa `quality_scope` para evaluar un período explícito con `table`, `split`, `from`, `to` y `timezone`. Los resultados incompletos o sin verificar muestran un aviso; consulta `client.data.last_query_result.data_quality` o usa `client.data.query_raw(sql, quality_scope=...)` para conservar los metadatos directamente. `client.get("/data/describe")` lista las tablas de tu plan y `client.get("/data/describe", params={"domain": "archives_i90"})` devuelve las columnas, comentarios y cobertura de una tabla; toma el nombre del dominio de esa lista. `client.data.search("texto")` busca indicadores, unidades, empresas y tecnologías por nombre. `client.data.metadata()` solo cubre la tabla del I90 (`esios.archives_i90`): sus columnas y programas. Son métodos del cliente `joltio` publicado, no herramientas MCP. En Python, usa `client.get("/data/tier-info")` en lugar de `data_status()` de MCP para consultar `restrictions.data_windows` y los límites, y `/data/describe` y `client.data.search(texto)` en lugar de `data_describe()` y `data_search()` de MCP. Lee este `llms.txt` como guía estática en lugar de llamar a `data_guide()` de MCP; no existe `client.data.guide()`. La guía REST autenticada en `/data/guide` ofrece los temas actualizados para tu plan si los necesitas.
 
 Ejemplo breve de OMIE que funciona en el plan público: una agregación con filtro de fechas reciente.
 
@@ -97,6 +99,10 @@ Tabla de ClickHouse de solo lectura.
 Tabla de ClickHouse de solo lectura.
 
 ## archives_liquicomun.timeseries
+
+Tabla de ClickHouse de solo lectura.
+
+## cen.marginal_costs
 
 Tabla de ClickHouse de solo lectura.
 
@@ -189,6 +195,18 @@ Tabla de ClickHouse de solo lectura.
 Tabla de ClickHouse de solo lectura.
 
 ## entsoe.generation_mix_hourly
+
+Tabla de ClickHouse de solo lectura.
+
+## entsoe.generation_units
+
+Tabla de ClickHouse de solo lectura.
+
+## entsoe.generation_units_hourly
+
+Tabla de ClickHouse de solo lectura.
+
+## entsoe.generation_units_latest
 
 Tabla de ClickHouse de solo lectura.
 
